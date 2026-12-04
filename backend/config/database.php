@@ -1,74 +1,57 @@
 <?php
 /**
- * Database connection + shared helpers.
- * Every auth script does: require_once __DIR__ . '/../config/database.php';
+ * Database Configuration (PHP PDO for MySQL / XAMPP)
+ *
+ * Credentials default to standard local XAMPP configuration and may be
+ * overridden via environment variables for deployment flexibility.
  */
 
-// ---- Database settings (XAMPP/WAMP defaults) ----
-const DB_HOST = 'localhost';
-const DB_NAME = 'dss_database';
-const DB_USER = 'root';
-const DB_PASS = '';
+declare(strict_types=1);
 
-// ---- JSON API headers ----
-header('Content-Type: application/json; charset=utf-8');
-header('X-Content-Type-Options: nosniff');
+define('DB_HOST', getenv('DSS_DB_HOST') ?: '127.0.0.1');
+define('DB_PORT', getenv('DSS_DB_PORT') ?: '3306');
+define('DB_NAME', getenv('DSS_DB_NAME') ?: 'dss_specialization');
+define('DB_USER', getenv('DSS_DB_USER') ?: 'root');
+define('DB_PASS', getenv('DSS_DB_PASS') !== false ? getenv('DSS_DB_PASS') : '');
+define('DB_CHARSET', 'utf8mb4');
 
-// ---- Secure session start ----
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'httponly' => true,
-        'samesite' => 'Lax',
-        'secure'   => !empty($_SERVER['HTTPS']),
-    ]);
-    session_start();
-}
-
-/** Returns a shared PDO connection. */
-function getDB(): PDO
+/**
+ * Returns a shared PDO database connection instance.
+ */
+function getDbConnection(): PDO
 {
     static $pdo = null;
-    if ($pdo === null) {
-        try {
-            $pdo = new PDO(
-                'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-                DB_USER,
-                DB_PASS,
-                [
-                    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                    PDO::ATTR_EMULATE_PREPARES   => false,
-                ]
-            );
-        } catch (PDOException $e) {
-            jsonResponse(500, ['success' => false, 'message' => 'Database connection failed.']);
+    if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+
+    $dsn = sprintf(
+        'mysql:host=%s;port=%s;dbname=%s;charset=%s',
+        DB_HOST,
+        DB_PORT,
+        DB_NAME,
+        DB_CHARSET
+    );
+
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ];
+
+    try {
+        $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+        return $pdo;
+    } catch (PDOException $e) {
+        error_log('[DSS DB Connection Error] ' . $e->getMessage());
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
         }
+        echo json_encode([
+            'success' => false,
+            'message' => 'Database connection failed. Please ensure MySQL is running and the database is imported.'
+        ]);
+        exit;
     }
-    return $pdo;
-}
-
-/** Sends a JSON response and stops the script. */
-function jsonResponse(int $status, array $data): void
-{
-    http_response_code($status);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
-    exit;
-}
-
-/** Only allow the given HTTP method. */
-function requireMethod(string $method): void
-{
-    if ($_SERVER['REQUEST_METHOD'] !== $method) {
-        jsonResponse(405, ['success' => false, 'message' => 'Method not allowed.']);
-    }
-}
-
-/** Reads input from a JSON body or a normal form POST. */
-function getInput(): array
-{
-    $raw = file_get_contents('php://input');
-    $json = json_decode($raw, true);
-    return is_array($json) ? $json : $_POST;
 }

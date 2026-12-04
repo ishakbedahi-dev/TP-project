@@ -1,15 +1,34 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
+/**
+ * User Logout Endpoint
+ * POST: Destroys the active PHP session and invalidates the session cookie.
+ */
 
-// Clear session data
+declare(strict_types=1);
+
+require_once __DIR__ . '/../config/functions.php';
+
+requireMethods(['POST']);
+$data = getRequestData();
+requireCsrf($data);
+
 $_SESSION = [];
 
-// Remove the session cookie
 if (ini_get('session.use_cookies')) {
-    $p = session_get_cookie_params();
-    setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+    $params = session_get_cookie_params();
+    setcookie(
+        session_name(),
+        '',
+        time() - 42000,
+        $params['path'],
+        $params['domain'],
+        $params['secure'],
+        $params['httponly']
+    );
 }
 
 session_destroy();
 
-jsonResponse(200, ['success' => true, 'message' => 'Logged out successfully.']);
+jsonSuccess('Logged out successfully.', [
+    'redirect' => 'login.html',
+]);

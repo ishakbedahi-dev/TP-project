@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Students — University DSS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+</head>
+<body data-page="students">
+  <div class="dss-layout">
+    <div id="dssSidebarBackdrop" class="dss-sidebar-backdrop"></div>
+    <aside id="dssSidebar" class="dss-sidebar">
+      <a href="dashboard.html" class="dss-sidebar-brand">
+        <img src="../images/logo.svg" alt="DSS">
+        <div>
+          <div class="fw-bold lh-1">University DSS</div>
+          <small class="text-white-50">Admin Control</small>
+        </div>
+      </a>
+      <nav class="dss-sidebar-nav">
+        <div class="dss-nav-section">Overview</div>
+        <a href="dashboard.html" class="dss-nav-link"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <div class="dss-nav-section">Student Records</div>
+        <a href="students.html" class="dss-nav-link active"><i class="bi bi-people"></i>Students</a>
+        <a href="add-student.html" class="dss-nav-link"><i class="bi bi-person-plus"></i>Add Student</a>
+        <a href="subjects.html" class="dss-nav-link"><i class="bi bi-book"></i>Academic Subjects</a>
+        <a href="grades.html" class="dss-nav-link"><i class="bi bi-journal-check"></i>Grades</a>
+        <div class="dss-nav-section">Decision Support (WSM)</div>
+        <a href="specializations.html" class="dss-nav-link"><i class="bi bi-diagram-3"></i>Specializations</a>
+        <a href="criteria.html" class="dss-nav-link"><i class="bi bi-sliders"></i>Criteria &amp; Weights</a>
+        <a href="evaluations.html" class="dss-nav-link"><i class="bi bi-grid-3x3-gap"></i>Evaluations Matrix</a>
+        <a href="results.html" class="dss-nav-link"><i class="bi bi-trophy"></i>All WSM Results</a>
+      </nav>
+      <div class="dss-sidebar-footer">
+        <button id="logoutBtn" class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-left me-1"></i>Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="dss-main">
+      <header class="dss-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="sidebarToggleBtn" class="btn btn-outline-secondary btn-sm d-lg-none"><i class="bi bi-list fs-5"></i></button>
+          <div>
+            <h5 class="mb-0 fw-bold">Registered Students</h5>
+            <small class="text-muted">Search, filter, edit, and manage student accounts</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <a href="add-student.html" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>Add Student</a>
+          <div class="text-end d-none d-sm-block">
+            <div id="topbarUserName" class="fw-semibold small">Admin</div>
+            <div id="topbarUserRole" class="text-muted" style="font-size: 0.78rem;">Administrator</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dss-content">
+        <div id="studentsAlert"></div>
+
+        <div class="dss-card mb-4">
+          <div class="dss-card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <input type="text" id="studentSearch" class="form-control" placeholder="Search by ID, name, or email...">
+              </div>
+              <div class="col-md-3">
+                <select id="departmentFilter" class="form-select">
+                  <option value="">All Departments</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <select id="yearFilter" class="form-select">
+                  <option value="">All Years</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <select id="statusFilter" class="form-select">
+                  <option value="">All Statuses</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+              <div class="col-md-1">
+                <button id="resetFiltersBtn" class="btn btn-outline-secondary w-100" title="Reset Filters">
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dss-card">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student &amp; Email</th>
+                  <th>Department</th>
+                  <th>Academic Year</th>
+                  <th>Weighted GPA</th>
+                  <th>Grades</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody">
+                <tr><td colspan="8" class="text-center py-4 text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

@@ -1,60 +1,59 @@
 <?php
-require_once __DIR__ . '/../config/database.php';
+/**
+ * User Login Endpoint
+ * POST: Authenticates Admin or Student using email + password_verify().
+ */
 
-requireMethod('POST');
+declare(strict_types=1);
 
-$input    = getInput();
-$role     = $input['role'] ?? 'student';
-$email    = strtolower(trim($input['email'] ?? ''));
-$password = $input['password'] ?? '';
+require_once __DIR__ . '/../config/functions.php';
 
-if (!in_array($role, ['student', 'admin'], true)) {
-    jsonResponse(422, ['success' => false, 'message' => 'Invalid account type.']);
-}
-if ($email === '' || $password === '') {
-    jsonResponse(422, ['success' => false, 'message' => 'Email and password are required.']);
-}
+requireMethods(['POST']);
+$data = getRequestData();
+requireCsrf($data);
 
-// Basic brute-force protection (per session)
-$_SESSION['login_attempts'] = $_SESSION['login_attempts'] ?? 0;
-$_SESSION['lockout_until']  = $_SESSION['lockout_until'] ?? 0;
-if (time() < $_SESSION['lockout_until']) {
-    jsonResponse(429, ['success' => false, 'message' => 'Too many failed attempts. Try again in a few minutes.']);
+$email    = strtolower(cleanString($data['email'] ?? '', 150));
+$password = is_string($data['password'] ?? null) ? $data['password'] : '';
+
+if (!isValidEmail($email) || $password === '') {
+    jsonError('Please provide a valid email address and password.', 400);
 }
 
-// Table name comes from a whitelist, never from user input directly
-$table = $role === 'admin' ? 'admins' : 'students';
+$pdo = getDbConnection();
 
 try {
-    $stmt = getDB()->prepare("SELECT id, full_name, email, password FROM {$table} WHERE email = ? LIMIT 1");
+    $stmt = $pdo->prepare(
+        'SELECT id, email, password_hash, role, is_active FROM users WHERE email = ? LIMIT 1'
+    );
     $stmt->execute([$email]);
     $user = $stmt->fetch();
-} catch (PDOException $e) {
-    jsonResponse(500, ['success' => false, 'message' => 'Server error. Please try again later.']);
-}
 
-if (!$user || !password_verify($password, $user['password'])) {
-    $_SESSION['login_attempts']++;
-    if ($_SESSION['login_attempts'] >= 5) {
-        $_SESSION['lockout_until']  = time() + 300; // 5 minutes
-        $_SESSION['login_attempts'] = 0;
+    if (!$user || !password_verify($password, $user['password_hash'])) {
+        jsonError('Invalid email or password.', 401);
     }
-    jsonResponse(401, ['success' => false, 'message' => 'Invalid email or password.']);
+
+    if ((int)$user['is_active'] !== 1) {
+        jsonError('This account has been deactivated. Please contact the administrator.', 403);
+    }
+
+    // Prevent session fixation attacks
+    session_regenerate_id(true);
+
+    $_SESSION['user_id']    = (int)$user['id'];
+    $_SESSION['role']       = $user['role'];
+    $_SESSION['email']      = $user['email'];
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+    $redirect = $user['role'] === 'admin'
+        ? 'admin/dashboard.html'
+        : 'student/dashboard.html';
+
+    jsonSuccess('Login successful.', [
+        'role'       => $user['role'],
+        'redirect'   => $redirect,
+        'csrf_token' => $_SESSION['csrf_token'],
+    ]);
+} catch (PDOException $e) {
+    error_log('[DSS Login Error] ' . $e->getMessage());
+    jsonError('Unable to complete login at this time.', 500);
 }
-
-// Success: prevent session fixation and store the user
-session_regenerate_id(true);
-$_SESSION['login_attempts'] = 0;
-$_SESSION['lockout_until']  = 0;
-$_SESSION['user'] = [
-    'id'        => (int) $user['id'],
-    'full_name' => $user['full_name'],
-    'email'     => $user['email'],
-    'role'      => $role,
-];
-
-jsonResponse(200, [
-    'success' => true,
-    'message' => 'Login successful.',
-    'user'    => $_SESSION['user'],
-]);
