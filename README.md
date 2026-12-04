@@ -254,7 +254,7 @@ The RESULT table stores the final WSM score and rank of each specialization for 
 ## 🧱 UML Use Case Diagram:
 UML Use Case Diagram
 
-![UML Use Case Diagram](uml-use-case.svg)
+![UML Use Case Diagram](use-case-diagram.svg)
 
 ## 🚀 Installation and Setup
 
