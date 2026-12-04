@@ -214,6 +214,7 @@ For a student $s$, let $A = \{a_1, \dots, a_m\}$ be the available specialization
 
 Verify both functionality and security before presenting:
 
+<<<<<<< HEAD
 1. **Admin Workflow Test**:
    - Create two students with different grade profiles (e.g., Student A strong in Programming & Math; Student B strong in Programming & Systems but lower Math).
    - Add grades on the 0–20 scale; verify invalid grades (`< 0` or `> 20`) are rejected.
@@ -225,3 +226,109 @@ Verify both functionality and security before presenting:
    - Attempt to append `?student_id=1` to `backend/student/get_grades.php` or `backend/student/get_results.php`: confirm the backend ignores the parameter and returns only the logged-in student's data.
    - Sign out and call any protected endpoint: confirm `401 Unauthorized`.
    - Attempt to visit `frontend/setup.html` after Admin creation: confirm setup is locked.
+=======
+---
+
+## 🗄️ Database
+
+The application uses a relational database to store and manage:
+
+- Students
+- University specializations
+- Decision criteria
+- Criterion weights
+- Evaluation scores
+
+The database supports the storage, retrieval, and management of the information required by the decision support system.
+---
+## 🧩 Entity-Relationship Diagram (ERD)
+![Database Schema](schema.png)
+---
+## Relationships:
+
+A student has many evaluations (one per specialization and criterion).
+A specialization is evaluated on many criteria.
+A criterion is used in many evaluations.
+The RESULT table stores the final WSM score and rank of each specialization for each student.
+
+## 🧱 UML Use Case Diagram:
+UML Use Case Diagram
+
+![UML Use Case Diagram](uml-use-case.svg)
+
+## 🚀 Installation and Setup
+
+### Prerequisites
+
+Make sure you have installed:
+
+- [XAMPP](https://www.apachefriends.org/)
+- [Visual Studio Code](https://code.visualstudio.com/)
+- A modern web browser
+- Git
+
+### Step 1: Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+### Step 2: Move the Project
+
+Place the project folder inside the XAMPP `htdocs` directory.
+
+Example:
+```text
+C:\xampp\htdocs\DSS
+```
+
+### Step 3: Start XAMPP
+
+Open XAMPP Control Panel and start:
+
+- Apache
+- MySQL
+
+### Step 4: Configure the Database
+
+1. Open phpMyAdmin.
+2. Create the project database.
+3. Import the provided SQL file (if available).
+4. Configure the database connection in the PHP configuration file.
+
+### Step 5: Run the Application
+
+Open your browser and navigate to:
+
+```text
+http://localhost/DSS/
+```
+
+---
+
+## 🎓 Academic Information
+
+**University:** University of Guelma  
+**Department:** Computer Science  
+**Module:** Decision Support Systems (DSS)  
+**Academic Year:** 2026–2027  
+**Level:** Third Year – ISIL  
+**Project:** Final Practical Project
+
+---
+
+## 👨‍💻 Authors
+
+Developed as part of the Final Practical Project for the Decision Support Systems module by
+-ishakbedahi@gmail.com
+-bkbadri53@gmail.com
+---
+
+## 📄 License
+
+This project was developed for academic and educational purposes.
+
+
+[def]: schema.png
+[def2]: schema.png
+>>>>>>> 7b922fc102d9555d9cd242efc972a2d9c5b7a084
